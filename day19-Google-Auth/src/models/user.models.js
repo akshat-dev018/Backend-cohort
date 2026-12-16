@@ -15,9 +15,11 @@ const userSchema = new mongoose.Schema({
     },
   name:     String,
   avatar:   String,
-  password: {   // only for email/password users
+  password: {   // conditionaly required
     type: String, 
-    select: false 
+    required: function(){
+      return !this.googleId
+    }
     },              
     }, { timestamps: true });
 
