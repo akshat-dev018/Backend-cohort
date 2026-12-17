@@ -1,0 +1,25 @@
+import express from "express";
+
+import {
+    signup,
+    login,
+    refreshAccessToken,
+    logout,
+    getProfile
+} from "../controller/auth.controller.js";
+
+import { requireAuth } from "../middleware/auth.middleware.js";
+
+const router = express.Router();
+
+router.post("/signup", signup);
+
+router.post("/login", login);
+
+router.post("/refresh", refreshAccessToken);
+
+router.post("/logout", logout);
+
+router.get("/profile", requireAuth, getProfile);
+
+export default router;
