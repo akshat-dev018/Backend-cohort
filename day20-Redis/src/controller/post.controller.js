@@ -51,14 +51,22 @@ export const getPostDetails = async (req, res) => {
     try {
         const { postId } = req.params;
 
-        // find through redis
-        
 
         // Validate MongoDB ObjectId
         if (!mongoose.isValidObjectId(postId)) {
             return res.status(400).json({
                 message: "Invalid post ID"
             });
+        }
+
+        // find through redis
+        const cachePost = await redis.get(`post:${postId}`);
+
+        if(cachePost){
+          return res.status(200).json({
+            message: "Post details fetched successfully",
+            post: JSON.parse(cachePost)
+        });
         }
 
         const post = await Post.findById(postId)
@@ -70,6 +78,12 @@ export const getPostDetails = async (req, res) => {
                 message: "Post not found"
             });
         }
+
+        await redis.set(`post:${postId}`,
+          JSON.stringify(post),
+            "EX",
+            300     //EX: 300 means the cached post expires after 5 minutes.
+          );
 
         return res.status(200).json({
             message: "Post details fetched successfully",
